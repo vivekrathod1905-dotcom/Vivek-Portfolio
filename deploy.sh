@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 PAGES=1 npx next build
+find out -name .DS_Store -delete
 touch out/.nojekyll # without it GitHub Pages hides the _next folder
 export GIT_INDEX_FILE="$(git rev-parse --absolute-git-dir)/pages-index"
 rm -f "$GIT_INDEX_FILE"
