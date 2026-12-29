@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { direction, hartaalComments, hartaalFans, hartaalLikes, hartaalReposts, hartaalTop, vhsComments, vhsFans, vhsLikes, vhsTop, type Fan, type Reel, type Row } from "./data";
 import Motion from "./Motion";
 
@@ -29,16 +29,24 @@ const Top3 = ({ reels }: { reels: Reel[] }) => (
     <li key={code}><a href={insta(`reel/${code}`)} {...blank} aria-label={`Watch ${title}, ${views} views`}><span className={`cv c${i + 1}`}><b>{title}</b><Play /></span><span className="vw"><strong>{views}</strong> views</span></a></li>
   ))}</ul>
 );
+/** Clickable tabs. Motion.tsx switches them; `id` keeps each group's panels apart. */
+const Tabs = ({ id, label, items, className = "" }: { id: string; label: string; items: { tab: string; body: ReactNode; className?: string }[]; className?: string }) => (
+  <div className={className}>
+    <div className="tabs" role="tablist" aria-label={label}>{items.map(({ tab }, i) => <button type="button" role="tab" key={tab} id={`${id}-t${i}`} aria-controls={`${id}-p${i}`} aria-selected={i === 0} tabIndex={i ? -1 : 0}>{tab}</button>)}</div>
+    <div className="panes">{items.map(({ tab, body, className: c = "" }, i) => <div className={`pane ${i ? "" : "on"} ${c}`} role="tabpanel" key={tab} id={`${id}-p${i}`} aria-labelledby={`${id}-t${i}`}>{body}</div>)}</div>
+  </div>
+);
 /** Lists longer than `cut` fold behind a "Show all" button. */
-function List({ title, rows, verb, cut, className = "", pages }: { title: string; rows: Row[]; verb: string; cut?: number; className?: string; pages?: [string, string][] }) {
+function List({ rows, verb, cut = 6, pages }: { rows: Row[]; verb: string; cut?: number; pages?: [string, string][] }) {
+  const long = rows.length > cut;
   return (
-    <div className={`ig ${cut ? "cut" : ""} ${className}`}><h3>{title}</h3>
+    <div className={`ig ${long ? "cut" : ""}`}>
       <ul>{rows.map(([av, name, verified, sub, text, code], i) => (
-        <li key={i} className={cut && i >= cut ? "x" : undefined}><Avatar av={av} name={name} size={38} />
+        <li key={i} className={i >= cut ? "x" : undefined}><Avatar av={av} name={name} size={38} />
           <div><p className="who"><b>{name}</b>{verified && <Tick />}{sub && <span>{sub}</span>}</p><p className={verb === "commented on" ? "tx" : "tx mu"}>{mentions(text)}</p></div>
           <a className="go" href={insta(`reel/${code}`)} {...blank} aria-label={`Open ${verb === "liked" ? "a" : "the"} reel ${name} ${verb}`}>Open reel</a></li>
       ))}</ul>
-      {cut && <button className="more" type="button" aria-expanded="false" data-n={rows.length}>Show all {rows.length}</button>}
+      {long && <button className="more" type="button" aria-expanded="false" data-n={rows.length}>Show all {rows.length}</button>}
       {pages && <div className="pages">{pages.map(([av, name]) => <span key={av}><Avatar av={av} name={name} size={26} /><b>{name}</b><Tick /></span>)}</div>}
     </div>
   );
@@ -105,7 +113,7 @@ export default function Page() {
       <p>Then a harder question turned up. Beautiful work gets applause, but does it grow a business? I went looking for that answer too, and it changed the way I create. Every idea now has two jobs: be worth watching, and be worth paying for.</p>
       <p>That is where I work today, right in the spot where the two meet. Creativity is how I earn, and a brand that grows is how I know it worked.</p>
     </div>
-    {/* PHOTO: when Vivek's photo is ready, replace the .meet block with <img src="img/vivek-2.webp" alt="Vivek Rathod" /> */}
+    {/* PHOTO: Vivek's photo goes here, blended into the dark; the .meet diagram then moves down beside the last paragraph */}
     <div className="mine"><div className="meet" aria-hidden="true"><div className="taste"><b>Taste</b><i /></div><div className="biz"><b>Business</b></div></div></div>
   </div>
 </section>
@@ -113,7 +121,7 @@ export default function Page() {
 {/* 3. VHS */}
 <section className="vhs" id="vhs">
   <div className="in">
-    <div className="head"><h2 aria-label="VHS"><Rise word="VHS" /></h2><img className="tape" src="img/cassette.webp" alt="A VHS cassette labelled Homage Screening" width="1051" height="678" loading="lazy" /></div>
+    <h2 aria-label="VHS"><Rise word="VHS" /></h2>
     <PageHead img="img/vhs.jpg" name="vhs.mumbai" note="I ran the whole page" />
     <p className="say">Versova Homage Screening plays cult films in Mumbai, then sits down with the people who made them. I was its brand manager, and everything on its Instagram went through me.</p>
     <h3>Most watched tapes</h3>
@@ -130,11 +138,13 @@ export default function Page() {
 <section className="wall wv" id="vhs-people">
   <div className="in">
     <div className="wash"><h2>The film people showed up</h2></div>
-    <div className="duo"><div>
+    <div className="duo">
       <div className="even"><span className="pf"><img src="av/maakasamdilipjoshi.jpg" alt="" width="68" height="68" loading="lazy" /><svg aria-hidden="true"><use href="#rep" /></svg></span><p>Even Dilip Joshi reposted. Twice.</p><div><a className="go" href={insta("reel/DWq1GBSlXOr")} {...blank}>Open reel 1</a><a className="go" href={insta("reel/DWv88f1GQF3")} {...blank}>Open reel 2</a></div></div>
-      <List title="Comments" rows={vhsComments} verb="commented on" />
+      <Tabs id="vhs" label="Who reacted to the VHS reels" className="lists" items={[
+        { tab: "Comments", body: <List rows={vhsComments} verb="commented on" /> },
+        { tab: "Likes", body: <List rows={vhsLikes} verb="liked" pages={[["coffee_n_cinema", "coffee.n.cinema"], ["ind_igenous", "ind.igenous"]]} /> },
+      ]} />
     </div>
-    <List title="Likes" rows={vhsLikes} verb="liked" pages={[["coffee_n_cinema", "coffee.n.cinema"], ["ind_igenous", "ind.igenous"]]} /></div>
     <h3 className="ft">And they follow VHS</h3>
     <Fans fans={vhsFans} className="f14" />
   </div>
@@ -151,13 +161,10 @@ export default function Page() {
     <h2>The screening collab</h2>
     <div className="nt"><p className="say">VHS and Netflix came together for the premiere of Kohrra Season 2. We screened the first two episodes on 10 February 2026, one night before they were released.</p>
     <p className="body">I directed every reel from the event: the hype before it, the premiere night itself, and the on the spot interviews.</p></div>
-    <div className="tabs" role="tablist" aria-label="Reels from the event">{event.map((e, i) => <button type="button" role="tab" key={e.tab} id={`t${i}`} aria-controls={`p${i}`} aria-selected={i === 0} tabIndex={i ? -1 : 0}>{e.tab}</button>)}</div>
-    <div className="panes">{event.map((e, i) => (
-      <div className={`pane ${i ? "" : "on"} ${e.reels.length > 1 ? "" : "one"}`} role="tabpanel" key={e.tab} id={`p${i}`} aria-labelledby={`t${i}`}>
-        <ul>{e.reels.map(([img, views, code]) => <li key={code}><a href={insta(`reel/${code}`)} {...blank} aria-label={`Watch the ${e.tab.toLowerCase().replace("the ", "")} reel on Instagram, ${views} views`}><span className="ec"><img src={`ev/${img}.jpg`} alt="" width="400" height="640" loading="lazy" /><Play /></span><span className="vw"><strong>{views}</strong> views</span></a></li>)}</ul>
-        <p>{e.text}</p>
-      </div>
-    ))}</div>
+    <Tabs id="event" label="Reels from the event" items={event.map((e) => ({ tab: e.tab, className: e.reels.length > 1 ? "" : "one", body: <>
+      <ul>{e.reels.map(([img, views, code]) => <li key={code}><a href={insta(`reel/${code}`)} {...blank} aria-label={`Watch the ${e.tab.toLowerCase().replace("the ", "")} reel on Instagram, ${views} views`}><span className="ec"><img src={`ev/${img}.jpg`} alt="" width="400" height="640" loading="lazy" /><Play /></span><span className="vw"><strong>{views}</strong> views</span></a></li>)}</ul>
+      <p>{e.text}</p>
+    </> }))} />
     <div className="story1">
       <span className="segs" aria-hidden="true"><i /><i /><i /></span>
       <span className="ring"><img src="img/n.png" alt="" width="95" height="169" loading="lazy" /></span>
@@ -186,9 +193,11 @@ export default function Page() {
 <section className="wall wh" id="hartaal-people">
   <div className="in">
     <h2>Guess who’s in the comments</h2>
-    <div className="duo"><List title="Comments" rows={hartaalComments} verb="commented on" cut={9} />
-    <List title="Likes" rows={hartaalLikes} verb="liked" cut={9} pages={[["inqalab_in", "inqalab.in"]]} /></div>
-    <List title="Reposts" rows={hartaalReposts} verb="reposted" className="rp" />
+    <Tabs id="hartaal" label="Who reacted to the Hartaal reels" className="lists" items={[
+      { tab: "Comments", body: <List rows={hartaalComments} verb="commented on" /> },
+      { tab: "Likes", body: <List rows={hartaalLikes} verb="liked" pages={[["inqalab_in", "inqalab.in"]]} /> },
+      { tab: "Reposts", body: <List rows={hartaalReposts} verb="reposted" /> },
+    ]} />
     <h3 className="ft">And they follow Hartaal</h3>
     <Fans fans={hartaalFans} className="f9" />
   </div>
@@ -228,7 +237,7 @@ export default function Page() {
 </section>
 <section className="orc" id="orchin">
   <div className="in">
-    <div className="bh"><h2>Orchin</h2><p>Clothing. I directed the ad shoots and ran the edit.</p></div>
+    <div className="bh"><h2>Orchin</h2><p>Clothing ads made for performance marketing. I directed the shoots and ran the edit.</p></div>
     <Flow steps={[
       ["Before the shoot", "Picked the references, the angles and the order of shots, starting from who is buying and at what price."],
       ["On the shoot", "Decided which product to cover and how: the framing, the zooms and the details that make someone want it."],

@@ -1,5 +1,5 @@
 /* Added motion. globals.css is the design itself; everything here is extra, with its values driven by Motion.tsx */
-.tape,.puppet,.mic,.clap,.parcel,.lens2{translate:var(--x,0) var(--y,0);rotate:var(--r,0deg);scale:var(--k,1)}
+.puppet,.mic,.clap,.parcel,.lens2{translate:var(--x,0) var(--y,0);rotate:var(--r,0deg);scale:var(--k,1)}
 
 /* Opening: --mx and --my follow the pointer */
 .hero{--mx:0;--my:0}
@@ -9,7 +9,7 @@
 .arrow{translate:calc(var(--mx)*-30px) calc(var(--my)*-24px)}
 
 /* Story: two halftone discs, taste and business. --m 0 is apart, 1 is overlapping. The gold shape is the overlap itself */
-.meet{--m:1;--s:36cqw;--a:calc(var(--s)*(.66 - .34*var(--m)));position:absolute;inset:0;isolation:isolate}
+.meet{--m:1;--s:clamp(72px,20.500cqw,125px);--a:calc(var(--s)*(.66 - .34*var(--m)));position:absolute;inset:0;isolation:isolate}
 .taste,.biz{position:absolute;left:56%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;overflow:hidden;display:flex;justify-content:center;font:400 calc(var(--s)*.15)/1 Anton,Impact,sans-serif;text-transform:uppercase}
 .taste{transform:translate(calc(var(--s)*-.1),calc(var(--a)*-1));align-items:flex-start;padding-top:calc(var(--s)*.2);color:#fff;background:radial-gradient(circle,rgba(110,8,14,.5) 0 1.6px,rgba(110,8,14,0) 2.1px) 0 0/11px 11px,linear-gradient(180deg,#ff5a26,#c3151b)}
 .biz{transform:translate(calc(var(--s)*.1),var(--a));align-items:flex-end;padding-bottom:calc(var(--s)*.2);color:#c3151b;background:radial-gradient(circle,rgba(226,42,26,.4) 0 1.6px,rgba(226,42,26,0) 2.1px) 0 0/11px 11px,#fff;z-index:-1}
@@ -24,15 +24,14 @@
 @keyframes scan{from{transform:translateY(-100px)}to{transform:translateY(1600px)}}
 .js section:not(.live)::after{animation-play-state:paused}
 
-.wash::after{clip-path:inset(calc(var(--f,0)*50%))}
-
-/* Netflix ident: pinned while it plays, then the section slides up over it */
-.ident{height:360svh;background:#000}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+/* Netflix ident: the N drops from the title while the black comes in, dives once pinned, then the section slides up over it.
+   lvh, so no strip shows underneath when a phone hides its address bar */
+.ident{height:280lvh;background:#000}
+.stage{position:sticky;top:0;height:100lvh;overflow:hidden}
 #beams{position:absolute;inset:0;width:100%;height:100%}
-#nx{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font:400 clamp(26px,4.4vw,64px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:0;color:#e50914;white-space:nowrap}
+#nx{position:absolute;left:0;right:0;top:36px;text-align:center;font:400 clamp(26px,4.4vw,64px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:0;color:#e50914;white-space:nowrap}
 #nx span{display:inline-block;white-space:pre}
-.nf{margin-top:-100svh;z-index:1}
+.nf{margin-top:-100lvh;z-index:1}
 
 /* The puppet comes down behind its name */
 .kath h2{position:relative;z-index:1}
