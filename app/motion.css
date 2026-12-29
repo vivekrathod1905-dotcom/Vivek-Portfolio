@@ -1,0 +1,56 @@
+/* Added motion. globals.css is the design itself; everything here is extra, with its values driven by Motion.tsx */
+.tape,.puppet,.mic,.clap,.parcel,.lens2{translate:var(--x,0) var(--y,0);rotate:var(--r,0deg);scale:var(--k,1)}
+
+/* Opening: --mx and --my follow the pointer */
+.hero{--mx:0;--my:0}
+.ttl{translate:calc(var(--mx)*26px) calc(var(--my)*14px)}
+.kid{translate:calc(var(--mx)*-34px) calc(var(--my)*-16px)}
+.lens{rotate:calc(var(--mx)*26deg)}
+.arrow{translate:calc(var(--mx)*-30px) calc(var(--my)*-24px)}
+
+/* Story: two halftone discs, taste and business. --m 0 is apart, 1 is overlapping. The gold shape is the overlap itself */
+.meet{--m:1;--s:36cqw;--a:calc(var(--s)*(.66 - .34*var(--m)));position:absolute;inset:0;isolation:isolate}
+.taste,.biz{position:absolute;left:56%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;overflow:hidden;display:flex;justify-content:center;font:400 calc(var(--s)*.15)/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.taste{transform:translate(calc(var(--s)*-.1),calc(var(--a)*-1));align-items:flex-start;padding-top:calc(var(--s)*.2);color:#fff;background:radial-gradient(circle,rgba(110,8,14,.5) 0 1.6px,rgba(110,8,14,0) 2.1px) 0 0/11px 11px,linear-gradient(180deg,#ff5a26,#c3151b)}
+.biz{transform:translate(calc(var(--s)*.1),var(--a));align-items:flex-end;padding-bottom:calc(var(--s)*.2);color:#c3151b;background:radial-gradient(circle,rgba(226,42,26,.4) 0 1.6px,rgba(226,42,26,0) 2.1px) 0 0/11px 11px,#fff;z-index:-1}
+.taste i{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:#ffc629;transform:translate(calc(var(--s)*.2),calc(var(--a)*2))}
+
+/* VHS: tracking error on the letters and a scan band down the section */
+.vhs h2 i{animation:track 6s 1.2s steps(1) infinite}
+.vhs h2 i:nth-child(2){animation-delay:1.26s}
+.vhs h2 i:nth-child(3){animation-delay:1.32s}
+@keyframes track{0%,4%,to{translate:0;text-shadow:none}1%{translate:-14px 0;text-shadow:12px 0 #2f4bff,-10px 0 #fff}2%{translate:18px 0;text-shadow:-14px 0 #2f4bff,8px 0 #e0242f}3%{translate:-6px 0;text-shadow:6px 0 #2f4bff}}
+.vhs::after{content:"";position:absolute;left:0;right:0;top:0;height:90px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.09) 80%,rgba(255,255,255,.2) 98%,rgba(255,255,255,0));animation:scan 8s linear infinite}
+@keyframes scan{from{transform:translateY(-100px)}to{transform:translateY(1600px)}}
+.js section:not(.live)::after{animation-play-state:paused}
+
+.wash::after{clip-path:inset(calc(var(--f,0)*50%))}
+
+/* Netflix ident: pinned while it plays, then the section slides up over it */
+.ident{height:360svh;background:#000}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+#beams{position:absolute;inset:0;width:100%;height:100%}
+#nx{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font:400 clamp(26px,4.4vw,64px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:0;color:#e50914;white-space:nowrap}
+#nx span{display:inline-block;white-space:pre}
+.nf{margin-top:-100svh;z-index:1}
+
+/* The puppet comes down behind its name */
+.kath h2{position:relative;z-index:1}
+
+/* --v is the scroll speed, --l draws the steps */
+.bars{transform-origin:50% 100%;scale:1 var(--v,1)}
+.flow li::before{scale:var(--l,1)}
+.flow li::after{transform-origin:0 0;scale:1 var(--l,1)}
+
+@media(hover:hover){
+  .cv,.ec,.fab img,.go,.fol .av{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  /* GSAP moves these with transform, so the hover uses translate: a transition on transform would leave them stuck */
+  .links a{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+  .top3 a:hover .cv,.pane a:hover .ec{transform:translateY(-8px) rotate(-1.5deg)}
+  .fab li:hover img{transform:scale(1.04)}
+  .go:hover{transform:scale(1.06)}
+  .links a:hover{translate:0 -5px!important}
+  .fol li:hover .av{transform:scale(1.12) rotate(-4deg)}
+}
+@media(min-width:820px){.meet{--s:min(25cqw,330px)}.taste,.biz{left:50%}.flow li::after{scale:var(--l,1) 1}}
+@media(prefers-reduced-motion:reduce){.ident{display:none}.nf{margin-top:0}}
