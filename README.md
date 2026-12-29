@@ -56,6 +56,14 @@ npm start
 - **`npm` is not found:** install Node.js (step 1), then close and reopen the terminal
 - **The fonts look wrong:** they load from Google Fonts, so you need to be online
 
+## Put it online
+
+The live site is https://ruchit2122.github.io/vivek-portfolio/. After changing something, publish it again (needs push access to this repo, macOS or Linux):
+
+```bash
+npm run deploy
+```
+
 ## Where things are
 
 | File | What it holds |

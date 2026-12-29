@@ -17,7 +17,7 @@ const Rise = ({ word }: { word: string }) => <span className="rise" aria-hidden=
 const Tick = () => <svg className="tk" role="img" aria-label="Verified"><use href="#tick" /></svg>;
 const Play = () => <svg aria-hidden="true"><use href="#play" /></svg>;
 const Avatar = ({ av, name, size }: { av: string; name: string; size: number }) =>
-  av ? <img className="av" src={`/av/${av}.jpg`} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <span className="av nof" aria-hidden="true">{name[0].toUpperCase()}</span>;
+  av ? <img className="av" src={`av/${av}.jpg`} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <span className="av nof" aria-hidden="true">{name[0].toUpperCase()}</span>;
 /** Colours the @mentions in a comment. */
 const mentions = (s: string) => s.split(/(@[\w.]+)/).map((t, i) => (i % 2 ? <i key={i}>{t}</i> : t));
 
@@ -80,12 +80,12 @@ export default function Page() {
       <h1 className="sr">Vivek Rathod, Creative Director</h1>
       <div className="door a" aria-hidden="true" />
       <div className="door b" aria-hidden="true" />
-      <div className="ttl" aria-hidden="true"><img src="/img/v-title.webp" alt="" width="1500" height="389" fetchPriority="high" /></div>
+      <div className="ttl" aria-hidden="true"><img src="img/v-title.webp" alt="" width="1500" height="389" fetchPriority="high" /></div>
       <div className="kid"><div className="float">
-        <img className="me" src="/img/v-me.webp" alt="Vivek Rathod as a torn paper cut-out, in dark sunglasses with his tongue out" width="1200" height="1477" fetchPriority="high" />
-        <img className="arrow" src="/img/v-arrow.webp" alt="" width="360" height="403" />
-        <div className="label" role="img" aria-label="Creative Director, with a CTA patch that turns Director into Dictator"><img className="la" src="/img/v-label.webp" alt="" width="1100" height="486" /><img className="lb" src="/img/v-label2.webp" alt="" width="1100" height="486" /><img className="cta" src="/img/v-cta-bold.webp" alt="" width="420" height="221" /></div>
-        <div className="lens"><img src="/img/lens.webp" alt="" width="859" height="849" fetchPriority="high" /></div>
+        <img className="me" src="img/v-me.webp" alt="Vivek Rathod as a torn paper cut-out, in dark sunglasses with his tongue out" width="1200" height="1477" fetchPriority="high" />
+        <img className="arrow" src="img/v-arrow.webp" alt="" width="360" height="403" />
+        <div className="label" role="img" aria-label="Creative Director, with a CTA patch that turns Director into Dictator"><img className="la" src="img/v-label.webp" alt="" width="1100" height="486" /><img className="lb" src="img/v-label2.webp" alt="" width="1100" height="486" /><img className="cta" src="img/v-cta-bold.webp" alt="" width="420" height="221" /></div>
+        <div className="lens"><img src="img/lens.webp" alt="" width="859" height="849" fetchPriority="high" /></div>
       </div></div>
       <div className="band" aria-hidden="true"><p>{[0, 1, 2, 3].map((i) => <span key={i}>{BAND}</span>)}</p></div>
     </section>
@@ -105,7 +105,7 @@ export default function Page() {
       <p>Then a harder question turned up. Beautiful work gets applause, but does it grow a business? I went looking for that answer too, and it changed the way I create. Every idea now has two jobs: be worth watching, and be worth paying for.</p>
       <p>That is where I work today, right in the spot where the two meet. Creativity is how I earn, and a brand that grows is how I know it worked.</p>
     </div>
-    {/* PHOTO: when Vivek's photo is ready, replace the .meet block with <img src="/img/vivek-2.webp" alt="Vivek Rathod" /> */}
+    {/* PHOTO: when Vivek's photo is ready, replace the .meet block with <img src="img/vivek-2.webp" alt="Vivek Rathod" /> */}
     <div className="mine"><div className="meet" aria-hidden="true"><div className="taste"><b>Taste</b><i /></div><div className="biz"><b>Business</b></div></div></div>
   </div>
 </section>
@@ -113,8 +113,8 @@ export default function Page() {
 {/* 3. VHS */}
 <section className="vhs" id="vhs">
   <div className="in">
-    <div className="head"><h2 aria-label="VHS"><Rise word="VHS" /></h2><img className="tape" src="/img/cassette.webp" alt="A VHS cassette labelled Homage Screening" width="1051" height="678" loading="lazy" /></div>
-    <PageHead img="/img/vhs.jpg" name="vhs.mumbai" note="I ran the whole page" />
+    <div className="head"><h2 aria-label="VHS"><Rise word="VHS" /></h2><img className="tape" src="img/cassette.webp" alt="A VHS cassette labelled Homage Screening" width="1051" height="678" loading="lazy" /></div>
+    <PageHead img="img/vhs.jpg" name="vhs.mumbai" note="I ran the whole page" />
     <p className="say">Versova Homage Screening plays cult films in Mumbai, then sits down with the people who made them. I was its brand manager, and everything on its Instagram went through me.</p>
     <h3>Most watched tapes</h3>
     <Top3 reels={vhsTop} />
@@ -131,7 +131,7 @@ export default function Page() {
   <div className="in">
     <div className="wash"><h2>The film people showed up</h2></div>
     <div className="duo"><div>
-      <div className="even"><span className="pf"><img src="/av/maakasamdilipjoshi.jpg" alt="" width="68" height="68" loading="lazy" /><svg aria-hidden="true"><use href="#rep" /></svg></span><p>Even Dilip Joshi reposted. Twice.</p><div><a className="go" href={insta("reel/DWq1GBSlXOr")} {...blank}>Open reel 1</a><a className="go" href={insta("reel/DWv88f1GQF3")} {...blank}>Open reel 2</a></div></div>
+      <div className="even"><span className="pf"><img src="av/maakasamdilipjoshi.jpg" alt="" width="68" height="68" loading="lazy" /><svg aria-hidden="true"><use href="#rep" /></svg></span><p>Even Dilip Joshi reposted. Twice.</p><div><a className="go" href={insta("reel/DWq1GBSlXOr")} {...blank}>Open reel 1</a><a className="go" href={insta("reel/DWv88f1GQF3")} {...blank}>Open reel 2</a></div></div>
       <List title="Comments" rows={vhsComments} verb="commented on" />
     </div>
     <List title="Likes" rows={vhsLikes} verb="liked" pages={[["coffee_n_cinema", "coffee.n.cinema"], ["ind_igenous", "ind.igenous"]]} /></div>
@@ -147,22 +147,22 @@ export default function Page() {
 </div></div>
 <section className="nf" id="netflix">
   <div className="in">
-    <p className="marks"><img className="mv" src="/img/vhs-logo.webp" alt="VHS" width="740" height="516" loading="lazy" /><i>×</i><img className="mn" src="/img/n.png" alt="Netflix" width="95" height="169" loading="lazy" /></p>
+    <p className="marks"><img className="mv" src="img/vhs-logo.webp" alt="VHS" width="740" height="516" loading="lazy" /><i>×</i><img className="mn" src="img/n.png" alt="Netflix" width="95" height="169" loading="lazy" /></p>
     <h2>The screening collab</h2>
     <div className="nt"><p className="say">VHS and Netflix came together for the premiere of Kohrra Season 2. We screened the first two episodes on 10 February 2026, one night before they were released.</p>
     <p className="body">I directed every reel from the event: the hype before it, the premiere night itself, and the on the spot interviews.</p></div>
     <div className="tabs" role="tablist" aria-label="Reels from the event">{event.map((e, i) => <button type="button" role="tab" key={e.tab} id={`t${i}`} aria-controls={`p${i}`} aria-selected={i === 0} tabIndex={i ? -1 : 0}>{e.tab}</button>)}</div>
     <div className="panes">{event.map((e, i) => (
       <div className={`pane ${i ? "" : "on"} ${e.reels.length > 1 ? "" : "one"}`} role="tabpanel" key={e.tab} id={`p${i}`} aria-labelledby={`t${i}`}>
-        <ul>{e.reels.map(([img, views, code]) => <li key={code}><a href={insta(`reel/${code}`)} {...blank} aria-label={`Watch the ${e.tab.toLowerCase().replace("the ", "")} reel on Instagram, ${views} views`}><span className="ec"><img src={`/ev/${img}.jpg`} alt="" width="400" height="640" loading="lazy" /><Play /></span><span className="vw"><strong>{views}</strong> views</span></a></li>)}</ul>
+        <ul>{e.reels.map(([img, views, code]) => <li key={code}><a href={insta(`reel/${code}`)} {...blank} aria-label={`Watch the ${e.tab.toLowerCase().replace("the ", "")} reel on Instagram, ${views} views`}><span className="ec"><img src={`ev/${img}.jpg`} alt="" width="400" height="640" loading="lazy" /><Play /></span><span className="vw"><strong>{views}</strong> views</span></a></li>)}</ul>
         <p>{e.text}</p>
       </div>
     ))}</div>
     <div className="story1">
       <span className="segs" aria-hidden="true"><i /><i /><i /></span>
-      <span className="ring"><img src="/img/n.png" alt="" width="95" height="169" loading="lazy" /></span>
+      <span className="ring"><img src="img/n.png" alt="" width="95" height="169" loading="lazy" /></span>
       <p>Netflix reshared the reels I directed on its Stories</p>
-      <span className="minis" aria-hidden="true"><img src="/ev/q1.jpg" alt="" width="400" height="640" loading="lazy" /><img src="/ev/premiere.jpg" alt="" width="400" height="640" loading="lazy" /></span>
+      <span className="minis" aria-hidden="true"><img src="ev/q1.jpg" alt="" width="400" height="640" loading="lazy" /><img src="ev/premiere.jpg" alt="" width="400" height="640" loading="lazy" /></span>
     </div>
   </div>
 </section>
@@ -171,10 +171,10 @@ export default function Page() {
 <section className="har" id="hartaal">
   <div className="in">
     <h2 aria-label="Hartaal"><Rise word="HARTAAL" /></h2>
-    <img className="mic" src="/img/mic.webp" alt="A stage microphone" width="616" height="966" loading="lazy" />
+    <img className="mic" src="img/mic.webp" alt="A stage microphone" width="616" height="966" loading="lazy" />
     <div className="bars" aria-hidden="true">{bars.map((style, i) => <i key={i} style={style} />)}</div>
     <div className="cols">
-      <PageHead img="/img/hartaal.jpg" name="hartaal.live" note="I ran it with my team" />
+      <PageHead img="img/hartaal.jpg" name="hartaal.live" note="I ran it with my team" />
       <p className="say">A home for musicians who have the talent but not the followers yet.</p>
       <h3>Most watched</h3>
       <Top3 reels={hartaalTop} />
@@ -199,7 +199,7 @@ export default function Page() {
   <div className="in">
     <h2 lang="hi">कठपुतली</h2>
     {/* FILM: when the 9:16 reel is ready, put <video src="/reels/kathputli.mp4" poster="/reels/kathputli.jpg" controls playsInline preload="none" /> inside .film */}
-    <div className="hang"><img className="puppet" src="/img/puppet.webp" alt="A Rajasthani string puppet in a turban and a mirror-work skirt" width="573" height="1277" loading="lazy" /><div className="film" /></div>
+    <div className="hang"><img className="puppet" src="img/puppet.webp" alt="A Rajasthani string puppet in a turban and a mirror-work skirt" width="573" height="1277" loading="lazy" /><div className="film" /></div>
     <div className="cap"><p className="say">A film about transparency, told through an art that is dying out.</p><p>Logam planned one film for each of its values. For transparency we scouted artists and shot kathputli, the old Indian craft where you can always see the strings. I directed the shoot and the edit.</p></div>
   </div>
 </section>
@@ -208,7 +208,7 @@ export default function Page() {
 <section className="pr" id="actor">
   <div className="in">
     <h2><small>PR for an</small><span className="sr"> Actor</span><Rise word="ACTOR" /></h2>
-    <img className="clap" src="/img/clap.webp" alt="A clapperboard for a Netflix series. The actor's name is covered with a red bar" width="658" height="781" loading="lazy" />
+    <img className="clap" src="img/clap.webp" alt="A clapperboard for a Netflix series. The actor's name is covered with a red bar" width="658" height="781" loading="lazy" />
     <p className="say">The name stays under NDA. The work doesn’t.</p>
     <Jobs items={[
       ["The feed", "Which photos went up, how each one was edited, when it was posted and with what music."],
@@ -239,8 +239,8 @@ export default function Page() {
 </section>
 <section className="svn" id="seven">
   <div className="in">
-    <div className="bh"><h2><img src="/img/seven.png" alt="7ate9" width="480" height="347" loading="lazy" /></h2><p>Clothing. The full creative side of its ads.</p></div>
-    <ul className="fab">{["Linen", "Jacquard", "Jeans"].map((f) => <li key={f}><img src={`/img/f-${f.toLowerCase()}.webp`} alt="" width="420" height="520" loading="lazy" /><b>{f}</b></li>)}</ul>
+    <div className="bh"><h2><img src="img/seven.png" alt="7ate9" width="480" height="347" loading="lazy" /></h2><p>Clothing. The full creative side of its ads.</p></div>
+    <ul className="fab">{["Linen", "Jacquard", "Jeans"].map((f) => <li key={f}><img src={`img/f-${f.toLowerCase()}.webp`} alt="" width="420" height="520" loading="lazy" /><b>{f}</b></li>)}</ul>
     <Flow steps={[
       ["Before the shoot", "References, scripts, which products to push and which influencers fit the brand."],
       ["On the shoot", "Guided models and influencers, and directed the studio shoots: angles, product coverage, zooms."],
@@ -251,7 +251,7 @@ export default function Page() {
 </section>
 <section className="ecom" id="ecommerce">
   <div className="in">
-    <img className="parcel" src="/img/parcel.webp" alt="A delivery parcel with a shipping label" width="700" height="560" loading="lazy" />
+    <img className="parcel" src="img/parcel.webp" alt="A delivery parcel with a shipping label" width="700" height="560" loading="lazy" />
     <h2>An e-commerce product brand</h2>
     <p className="count"><strong id="cnt">₹1,00,000</strong><span>a day, up from zero, in one and a half months of ads</span></p>
     <p className="body">I was the brand manager: client calls, scripts, founder videos, how many creatives to make and where the budget went.</p>
@@ -262,7 +262,7 @@ export default function Page() {
 <section className="talk" id="contact">
   <div className="in">
     <h2><span>Talk</span><span>to me</span></h2>
-    <img className="lens2" src="/img/lens.webp" alt="" width="859" height="849" loading="lazy" />
+    <img className="lens2" src="img/lens.webp" alt="" width="859" height="849" loading="lazy" />
     <div className="links">
       <a href={insta("v1vek.wav")} {...blank}><span>Instagram</span><b>@v1vek.wav</b></a>
       <a href="https://wa.me/919313541614" {...blank}><span>WhatsApp</span><b>93135 41614</b></a>
