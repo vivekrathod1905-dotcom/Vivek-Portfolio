@@ -58,11 +58,18 @@ npm start
 
 ## Put it online
 
-The live site is https://ruchit2122.github.io/vivek-portfolio/. After changing something, publish it again (needs push access to this repo, macOS or Linux):
+The site is live at two addresses, one for each GitHub repo:
+
+- https://ruchit2122.github.io/vivek-portfolio/
+- https://vivekrathod1905-dotcom.github.io/Vivek-Portfolio/
+
+After changing something, publish it again (needs push access, macOS or Linux):
 
 ```bash
 npm run deploy
 ```
+
+This updates every GitHub repo that `git remote` lists (a fresh download knows only the one it came from), except one called `vercel`: Vercel rebuilds that by itself when `main` is pushed to it.
 
 ## Where things are
 
@@ -76,4 +83,4 @@ npm run deploy
 | `public/` | Images |
 | `old-design.zip` | The previous version of the site |
 
-Two spaces are waiting for files. Search `app/page.tsx` for `PHOTO` (Story section) and `FILM` (Kathputli section).
+One space is waiting for a file: search `app/page.tsx` for `FILM` (Kathputli section).

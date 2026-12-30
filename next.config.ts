@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// `npm run deploy` sets PAGES=1: a static copy that lives under /vivek-portfolio on GitHub Pages.
-const config: NextConfig = process.env.PAGES ? { output: "export", basePath: "/vivek-portfolio" } : {};
+// `npm run deploy` sets PAGES to the repo's name: a static copy that lives under that path on GitHub Pages.
+const config: NextConfig = process.env.PAGES ? { output: "export", basePath: `/${process.env.PAGES}` } : {};
 
 export default config;
