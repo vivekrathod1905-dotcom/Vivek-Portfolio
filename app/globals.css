@@ -283,3 +283,19 @@ section{position:relative;overflow:hidden;overflow:clip}
   .talk h2{display:flex;justify-content:center;gap:4.600cqw;margin:0}.talk h2 span,.talk h2 span:first-child{font-size:min(20.500cqw,268px);line-height:1.200;white-space:nowrap}.lens2{margin:-60px auto 30px}.links{grid-template-columns:repeat(3,1fr)}.links a{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:86px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.lens,.door,.band,.scene,.ttl,.kid,.label .cta,.lb{animation-duration:1s!important}}
+
+/* Music: just a button; the YouTube player behind it is never seen */
+.music{position:fixed;z-index:20;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.tv{position:absolute;right:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none}
+.tv:empty{display:none}
+.music button{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(8,8,8,.86);color:#fff;font-weight:600;font-size:14px}
+.music.on button{width:44px;padding:0;justify-content:center}
+.music i{display:flex;align-items:flex-end;gap:2px;height:14px}
+.music i b{width:3px;height:100%;border-radius:2px;background:#ff3b22;transform:scaleY(.35);transform-origin:50% 100%}
+.music.on i b{animation:beat .7s ease-in-out infinite alternate}
+.music.on i b:nth-child(2){animation-duration:.5s}
+.music.on i b:nth-child(3){animation-duration:.9s}
+@keyframes beat{to{transform:scaleY(1)}}
+.music p{order:-1;padding:6px 10px;border-radius:10px;background:#fff;color:#080808;font-size:13px;font-weight:600}
+.music p:empty{display:none}
+@media(prefers-reduced-motion:reduce){.music.on i b{animation:none}}

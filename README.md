@@ -72,6 +72,7 @@ npm run deploy
 | `app/data.ts` | Reels, comments, likes and followers |
 | `app/globals.css` | The design |
 | `app/motion.css`, `app/Motion.tsx` | The animations |
+| `app/Music.tsx` | The songs: which one plays in which section, and from what second |
 | `public/` | Images |
 | `old-design.zip` | The previous version of the site |
 

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { direction, hartaalComments, hartaalFans, hartaalLikes, hartaalReposts, hartaalTop, vhsComments, vhsFans, vhsLikes, vhsTop, type Fan, type Reel, type Row } from "./data";
 import Motion from "./Motion";
+import Music from "./Music";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const blank = { target: "_blank", rel: "noopener" };
@@ -280,6 +281,7 @@ export default function Page() {
   </div>
 </section>
 </main>
+<Music />
 <Motion />
     </>
   );
