@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 type Song = { videoId: string; startSeconds: number };
 type Player = {
   loadVideoById(s: Song): void; playVideo(): void; pauseVideo(): void;
-  seekTo(s: number, ahead: boolean): void; setVolume(v: number): void; getPlayerState(): number; destroy(): void;
+  seekTo(s: number, ahead: boolean): void; setVolume(v: number): void; getPlayerState(): number; getCurrentTime(): number; destroy(): void;
 };
 type YT = { Player: new (el: HTMLElement, o: object) => Player };
 declare global { interface Window { YT?: YT; onYouTubeIframeAPIReady?: () => void } }
@@ -77,7 +77,7 @@ function api(): Promise<YT> {
 function start(box: HTMLElement, hint: (text: string) => void) {
   const off = new AbortController(), on = { signal: off.signal, passive: true };
   const ac = new AudioContext(), vol = { v: 100 };
-  let p: Player | undefined, now = here(), heard = now, away = false, wait = 0;
+  let p: Player | undefined, now = here(), heard = now, away = false, wait = 0, watch = 0, still = 0, last = -1;
   const seen = () => { const s = p?.getPlayerState(); return s === PLAYING || s === BUFFERING; };
   void ac.resume();
 
@@ -121,11 +121,15 @@ function start(box: HTMLElement, hint: (text: string) => void) {
           p = made;
           heard = heard && first;
           change();
-          /* Some phones hold the sound back until one more tap, now that the player is there */
-          setTimeout(() => { if (!off.signal.aborted && now && !seen()) hint(AGAIN); }, 3000);
+          /* Some phones hold the sound back until one more tap: ask for it when the song stands still */
+          watch = window.setInterval(() => {
+            const t = made.getCurrentTime();
+            still = now && !document.hidden && t === last && !seen() ? still + 1 : 0;
+            last = t;
+            hint(still > 3 ? AGAIN : "");
+          }, 1000);
         },
         onStateChange: ({ data }: { data: number }) => {
-          if (data === PLAYING) hint("");
           if (data === ENDED && heard) { made.seekTo(heard.startSeconds, true); made.playVideo(); }
         },
       },
@@ -134,10 +138,11 @@ function start(box: HTMLElement, hint: (text: string) => void) {
   }, () => hint("Couldn’t load"));
 
   return {
-    play: () => p?.playVideo(),
+    play: () => { still = 0; p?.playVideo(); },
     stop: () => {
       off.abort();
       clearTimeout(wait);
+      clearInterval(watch);
       gsap.killTweensOf(vol);
       void ac.close();
       box.replaceChildren();
