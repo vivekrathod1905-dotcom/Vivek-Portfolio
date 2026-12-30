@@ -3,7 +3,7 @@
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 
-type Song = { videoId: string; startSeconds: number };
+type Song = { videoId: string; startSeconds: number; loud: number };
 type Player = {
   loadVideoById(s: Song): void; playVideo(): void; pauseVideo(): void;
   seekTo(s: number, ahead: boolean): void; setVolume(v: number): void; getPlayerState(): number; getCurrentTime(): number; destroy(): void;
@@ -13,18 +13,19 @@ declare global { interface Window { YT?: YT; onYouTubeIframeAPIReady?: () => voi
 const ENDED = 0, PLAYING = 1, BUFFERING = 3;
 const AGAIN = "Tap again to play";
 
-const song = (videoId: string, startSeconds = 0): Song => ({ videoId, startSeconds });
-const NETFLIX = song("kxev7Rt4ptA", 132);
+/** `loud` (0 to 100) evens the songs out: they are mastered at different levels. */
+const song = (videoId: string, startSeconds: number, loud: number): Song => ({ videoId, startSeconds, loud });
+const NETFLIX = song("kxev7Rt4ptA", 132, 65);
 /** What plays where, top to bottom. A row takes over once the top of `at` passes `line` (0 is the top of the screen, 1 the bottom). null is silence. */
 const ZONES: [at: string, line: number, song: Song | null][] = [
-  [".open", 1, song("Dy6iD-aTVHY")],
-  ["#vhs", 0.5, song("czgm5uaO3gI")],
-  [".ident", 0.5, null],
+  [".open", 1, song("Dy6iD-aTVHY", 0, 100)],
+  ["#vhs", 0.75, song("czgm5uaO3gI", 17, 80)], // its first 17 seconds are almost silent
+  [".ident", 0.8, null],
   [".ident", 0, NETFLIX], // the N dives here: ta-dum, then the song
-  ["#netflix", 0.5, NETFLIX], // reduced motion has no .ident
-  ["#hartaal", 0.5, song("kI5m5r5WMj0", 166)],
-  ["#kathputli", 0.5, song("ohg-Ltvtlvg")],
-  ["#contact", 0.5, song("eiA6-CxLO9U")],
+  ["#netflix", 0.75, NETFLIX], // reduced motion has no .ident
+  ["#hartaal", 0.75, song("kI5m5r5WMj0", 166, 80)],
+  ["#kathputli", 0.75, song("ohg-Ltvtlvg", 0, 80)],
+  ["#contact", 0.75, song("eiA6-CxLO9U", 0, 100)],
 ];
 
 function here(): Song | null {
@@ -39,8 +40,9 @@ const place = (s: Song | null) => ZONES.findIndex((z) => z[2] === s);
 
 /** Two deep hits and a ringing chord, made on the spot: in the spirit of the Netflix sound, not a copy of its recording. */
 function tadum(ac: AudioContext) {
-  const out = ac.createDynamicsCompressor();
-  out.connect(ac.destination);
+  const out = ac.createDynamicsCompressor(), level = ac.createGain();
+  level.gain.value = 0.5; // sits with the songs
+  out.connect(level).connect(ac.destination);
   const note = (type: OscillatorType, from: number, to: number, at: number, loud: number, length: number) => {
     const t = ac.currentTime + 0.02 + at, o = ac.createOscillator(), low = ac.createBiquadFilter(), g = ac.createGain();
     o.type = type;
@@ -76,7 +78,7 @@ function api(): Promise<YT> {
 /** Starts the hidden player and follows the scroll. */
 function start(box: HTMLElement, hint: (text: string) => void) {
   const off = new AbortController(), on = { signal: off.signal, passive: true };
-  const ac = new AudioContext(), vol = { v: 100 };
+  const ac = new AudioContext(), vol = { v: 0 };
   let p: Player | undefined, now = here(), heard = now, away = false, wait = 0, watch = 0, still = 0, last = -1;
   const seen = () => { const s = p?.getPlayerState(); return s === PLAYING || s === BUFFERING; };
   void ac.resume();
@@ -86,11 +88,11 @@ function start(box: HTMLElement, hint: (text: string) => void) {
   /** Moves the player on to `now`. */
   const change = () => {
     if (!p || now === heard) return;
-    fade(0, 0.35, () => {
-      if (!p || now === heard) { fade(100, 0.35); return; }
+    fade(0, 0.25, () => {
+      if (!p || now === heard) { fade(now?.loud ?? 0, 0.35); return; }
       heard = now;
       if (!now) p.pauseVideo();
-      else { p.loadVideoById(now); fade(100, 1.4); }
+      else { p.loadVideoById(now); fade(now.loud, 1.2); }
     });
   };
   const follow = () => {
@@ -99,7 +101,7 @@ function start(box: HTMLElement, hint: (text: string) => void) {
     if (next === NETFLIX && place(now) < place(next) && !document.hidden) tadum(ac);
     now = next;
     clearTimeout(wait);
-    wait = window.setTimeout(change, 220); // a fast scroll past a section doesn't load its song
+    wait = window.setTimeout(change, 120); // a fast scroll past a section doesn't load its song
   };
   addEventListener("scroll", follow, on);
   addEventListener("resize", follow, on);
@@ -120,6 +122,7 @@ function start(box: HTMLElement, hint: (text: string) => void) {
           if (off.signal.aborted) return;
           p = made;
           heard = heard && first;
+          fade(first.loud, 0);
           change();
           /* Some phones hold the sound back until one more tap: ask for it when the song stands still */
           watch = window.setInterval(() => {
