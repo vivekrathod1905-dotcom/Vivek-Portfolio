@@ -147,8 +147,9 @@ function motion(lenis: Lenis, on: AddEventListenerOptions) {
   /* Statements light up word by word */
   for (const p of [".after .say", ".perf .say"]) gsap.from(new SplitText(p, { type: "words" }).words, { opacity: 0.14, stagger: 0.1, ease: "none", scrollTrigger: scrub(p, "top 88%", "bottom 52%") });
 
-  /* Story: taste and business slide together until they overlap */
-  gsap.fromTo(".meet", { "--m": 0 }, { "--m": 1, ease: "none", scrollTrigger: scrub(".mine", "top 75%", "bottom 85%") });
+  /* Story: a silhouette against the glow, then the light comes up. Taste and business slide together until they overlap */
+  gsap.fromTo(".mine img", { y: 60, scale: 0.94, filter: "brightness(0)", transformOrigin: "50% 100%" }, { y: 0, scale: 1, filter: "brightness(1)", ease: "power1.in", scrollTrigger: scrub(".story", "top 85%", "top 25%") });
+  gsap.fromTo(".meet", { "--m": 0 }, { "--m": 1, ease: "none", scrollTrigger: scrub(".meet", "top 92%", "bottom 62%") });
   $$(".story h2,.story .txt p").forEach((el) => gsap.from(el, { y: 44, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: enter(el, "top 90%") }));
 
   /* VHS: the cards are dealt */

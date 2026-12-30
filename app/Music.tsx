@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from "react";
 
 type Song = { videoId: string; startSeconds: number; loud: number };
 type Player = {
-  loadVideoById(s: Song): void; playVideo(): void; pauseVideo(): void;
+  loadVideoById(s: Song): void; cueVideoById(s: Song): void; playVideo(): void; pauseVideo(): void; mute(): void; unMute(): void;
   seekTo(s: number, ahead: boolean): void; setVolume(v: number): void; getPlayerState(): number; getCurrentTime(): number; destroy(): void;
 };
+/** One hidden player and the song it holds. */
+type Deck = { p: Player; song: Song };
 type YT = { Player: new (el: HTMLElement, o: object) => Player };
 declare global { interface Window { YT?: YT; onYouTubeIframeAPIReady?: () => void } }
 const ENDED = 0, PLAYING = 1, BUFFERING = 3;
@@ -75,95 +77,143 @@ function api(): Promise<YT> {
   });
 }
 
-/** Starts the hidden player and follows the scroll. */
-function start(box: HTMLElement, hint: (text: string) => void) {
+/** The song after this one, going down the page. */
+const following = (s: Song) => ZONES.slice(place(s) + 1).find((z) => z[2] && z[2] !== s)?.[2];
+
+/** Safari only lets a player make sound if it was already there when the button was tapped. */
+const safari = () => /AppleWebKit(?!.*Chrom)/.test(navigator.userAgent);
+
+/** Hidden players that follow the scroll. One plays; the other holds the next song, paused at its first second, so a new section doesn't wait for loading.
+    In Safari the tapped player does it all. */
+function player(box: HTMLElement, hint: (text: string) => void) {
   const off = new AbortController(), on = { signal: off.signal, passive: true };
-  const ac = new AudioContext(), vol = { v: 0 };
-  let p: Player | undefined, now = here(), heard = now, away = false, wait = 0, watch = 0, still = 0, last = -1;
-  const seen = () => { const s = p?.getPlayerState(); return s === PLAYING || s === BUFFERING; };
-  void ac.resume();
+  const vol = { v: 0 }, decks: Deck[] = [];
+  let ac: AudioContext | undefined, live: Deck | undefined, now: Song | null = null, heard: Song | null = null;
+  let playing = false, asked = false, second = false, away = false, wait = 0, watch = 0, still = 0, last = -1;
+  const seen = () => { const s = live?.p.getPlayerState(); return s === PLAYING || s === BUFFERING; };
 
   const fade = (v: number, duration: number, then?: () => void) =>
-    gsap.to(vol, { v, duration, ease: "none", overwrite: true, onUpdate: () => p?.setVolume(vol.v), onComplete: then });
-  /** Moves the player on to `now`. */
+    gsap.to(vol, { v, duration, ease: "none", overwrite: true, onUpdate: () => live?.p.setVolume(vol.v), onComplete: then });
+  /** Moves the music on to `now`. While it's off, just keeps the right song ready. */
   const change = () => {
-    if (!p || now === heard) return;
+    if (!live || now === heard) return;
+    if (!playing) { heard = now; if (now) live.p.cueVideoById((live.song = now)); return; }
     fade(0, 0.25, () => {
-      if (!p || now === heard) { fade(now?.loud ?? 0, 0.35); return; }
+      if (!live || now === heard) { fade(now?.loud ?? 0, 0.35); return; }
+      const next = now && (decks.find((d) => d.song === now) ?? decks.find((d) => d !== live) ?? live);
       heard = now;
-      if (!now) p.pauseVideo();
-      else { p.loadVideoById(now); fade(now.loud, 1.2); }
+      if (next !== live) { live.p.pauseVideo(); live.p.seekTo(live.song.startSeconds, true); }
+      if (!now || !next) return;
+      live = next;
+      live.p.setVolume(0);
+      live.p.unMute();
+      if (live.song === now) live.p.playVideo();
+      else live.p.loadVideoById((live.song = now));
+      fade(now.loud, 1);
     });
   };
   const follow = () => {
     const next = here();
     if (next === now) return;
-    if (next === NETFLIX && place(now) < place(next) && !document.hidden) tadum(ac);
+    const drop = playing && next === NETFLIX && place(now) < place(next) && !document.hidden;
+    if (drop) tadum(ac!);
     now = next;
     clearTimeout(wait);
-    wait = window.setTimeout(change, 120); // a fast scroll past a section doesn't load its song
+    wait = window.setTimeout(change, drop ? 1000 : 120); // the ta-dum rings first; a fast scroll past a section doesn't start its song
   };
-  addEventListener("scroll", follow, on);
-  addEventListener("resize", follow, on);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { away = seen(); if (away) p?.pauseVideo(); }
-    else if (away) { away = false; if (now) p?.playVideo(); }
-  }, on);
+  /** Starts the song that is lined up. In Safari this has to happen inside the tap. */
+  const go = () => { if (live && heard) { live.p.playVideo(); fade(heard.loud, 0.4); } };
 
-  api().then((yt) => {
-    if (off.signal.aborted) return;
-    const el = document.createElement("div"), first = now ?? NETFLIX;
+  const add = (yt: YT, song: Song, first: boolean) => {
+    const el = document.createElement("div");
     box.append(el);
-    const made = new yt.Player(el, {
-      host: "https://www.youtube-nocookie.com", width: 200, height: 200, videoId: first.videoId,
-      playerVars: { autoplay: now ? 1 : 0, start: first.startSeconds, playsinline: 1, rel: 0 },
+    const p = new yt.Player(el, {
+      host: "https://www.youtube-nocookie.com", width: 200, height: 200, videoId: song.videoId,
+      playerVars: { autoplay: first ? 0 : 1, mute: first ? 0 : 1, start: song.startSeconds, playsinline: 1, rel: 0 },
       events: {
         onReady: () => {
           if (off.signal.aborted) return;
-          p = made;
-          heard = heard && first;
-          fade(first.loud, 0);
+          decks.push(d);
+          if (!first) return;
+          live = d;
+          heard = heard && song;
+          if (playing) go();
           change();
           /* Some phones hold the sound back until one more tap: ask for it when the song stands still */
           watch = window.setInterval(() => {
-            const t = made.getCurrentTime();
-            still = now && !document.hidden && t === last && !seen() ? still + 1 : 0;
+            const t = live!.p.getCurrentTime();
+            still = playing && now && !document.hidden && t === last && !seen() ? still + 1 : 0;
             last = t;
-            hint(still > 3 ? AGAIN : "");
+            hint(still > 2 ? AGAIN : "");
           }, 1000);
         },
         onStateChange: ({ data }: { data: number }) => {
-          if (data === ENDED && heard) { made.seekTo(heard.startSeconds, true); made.playVideo(); }
+          if (data === ENDED && d === live) { p.seekTo(d.song.startSeconds, true); p.playVideo(); }
+          if (data !== PLAYING || !live) return;
+          /* Loaded in the background: wait at the first second */
+          if (d !== live) { p.pauseVideo(); p.seekTo(d.song.startSeconds, true); return; }
+          if (!playing) { p.pauseVideo(); return; }
+          const next = following(d.song), spare = decks.find((x) => x !== live);
+          if (!next || safari()) return;
+          if (!second) { second = true; add(yt, next, false); }
+          else if (spare && spare.song !== next) { spare.p.mute(); spare.p.loadVideoById((spare.song = next)); }
         },
       },
     });
-    off.signal.addEventListener("abort", () => made.destroy());
-  }, () => hint("Couldn’t load"));
+    const d: Deck = { p, song };
+    off.signal.addEventListener("abort", () => p.destroy());
+  };
+
+  /** Loads the first player. */
+  const boot = () => {
+    if (asked) return;
+    asked = true;
+    now = heard = here();
+    addEventListener("scroll", follow, on);
+    addEventListener("resize", follow, on);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { away = seen(); if (away) live?.p.pauseVideo(); }
+      else if (away) { away = false; if (now) live?.p.playVideo(); }
+    }, on);
+    api().then((yt) => { if (!off.signal.aborted) add(yt, now ?? NETFLIX, true); }, () => { asked = false; if (playing) hint("Couldn’t load"); });
+  };
 
   return {
-    play: () => { still = 0; p?.playVideo(); },
-    stop: () => {
+    boot,
+    play: () => {
+      playing = true;
+      still = 0;
+      ac ??= new AudioContext();
+      void ac.resume();
+      boot();
+      go();
+    },
+    pause: () => { playing = false; fade(0, 0.2, () => live?.p.pauseVideo()); },
+    end: () => {
       off.abort();
       clearTimeout(wait);
       clearInterval(watch);
       gsap.killTweensOf(vol);
-      void ac.close();
+      void ac?.close();
       box.replaceChildren();
     },
   };
 }
 
-/** The music button. Browsers block sound until a tap, so nothing plays (or loads) before that. */
+/** The music button. Browsers block sound until a tap, so nothing plays before that, and except in Safari nothing loads either. */
 export default function Music() {
   const [on, setOn] = useState(false), [note, setNote] = useState("");
-  const box = useRef<HTMLDivElement>(null), music = useRef<ReturnType<typeof start>>(undefined);
-  useEffect(() => () => music.current?.stop(), []);
+  const box = useRef<HTMLDivElement>(null), music = useRef<ReturnType<typeof player>>(undefined);
+  useEffect(() => {
+    const m = (music.current = player(box.current!, setNote));
+    const early = safari() ? setTimeout(m.boot, 1500) : 0;
+    return () => { clearTimeout(early); m.end(); };
+  }, []);
   const toggle = () => {
-    if (on && note === AGAIN) { setNote(""); music.current?.play(); return; }
-    music.current?.stop();
-    music.current = on ? undefined : start(box.current!, setNote);
+    const again = on && note === AGAIN;
+    if (on && !again) music.current!.pause(); else music.current!.play();
     setNote("");
-    setOn(!on);
+    setOn(!on || again);
   };
   return (
     <div className={`music ${on ? "on" : ""}`}>

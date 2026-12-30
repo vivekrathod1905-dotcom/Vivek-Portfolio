@@ -107,15 +107,17 @@ export default function Page() {
 {/* 2. Story */}
 <section className="story" id="story">
   <div className="in">
+    <div className="mine"><img src="img/vivek.webp" alt="Vivek Rathod in glasses and a knitted jumper, arms crossed" width="800" height="1323" loading="lazy" /></div>
     <h2>Taste meets business</h2>
     <div className="txt">
       <p className="first">I did my MBA in marketing, and it taught me how brands grow. What it couldn’t teach me was how to make someone feel something. That part I had to go and learn by making things.</p>
       <p>So I made things. Reels, shoots, whole Instagram pages. I learnt what stops a thumb, what keeps a stranger watching, and how much one well placed pause can do in an edit.</p>
       <p>Then a harder question turned up. Beautiful work gets applause, but does it grow a business? I went looking for that answer too, and it changed the way I create. Every idea now has two jobs: be worth watching, and be worth paying for.</p>
-      <p>That is where I work today, right in the spot where the two meet. Creativity is how I earn, and a brand that grows is how I know it worked.</p>
+      <div className="last">
+        <p>That is where I work today, right in the spot where the two meet. Creativity is how I earn, and a brand that grows is how I know it worked.</p>
+        <div className="meet" aria-hidden="true"><div className="taste"><b>Taste</b><i /></div><div className="biz"><b>Business</b></div></div>
+      </div>
     </div>
-    {/* PHOTO: Vivek's photo goes here, blended into the dark; the .meet diagram then moves down beside the last paragraph */}
-    <div className="mine"><div className="meet" aria-hidden="true"><div className="taste"><b>Taste</b><i /></div><div className="biz"><b>Business</b></div></div></div>
   </div>
 </section>
 
