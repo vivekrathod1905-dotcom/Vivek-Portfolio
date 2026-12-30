@@ -1,0 +1,78 @@
+# Vivek Rathod portfolio
+
+Portfolio of Vivek Rathod, creative director. Built with Next.js, GSAP and Lenis.
+
+## Download and run on your computer
+
+### 1. Install Node.js
+
+You need Node.js 20.9 or newer. Download the LTS version from [nodejs.org](https://nodejs.org) and install it. To check that it worked, open a terminal (Terminal on Mac, PowerShell on Windows) and run:
+
+```bash
+node -v
+```
+
+### 2. Download the project
+
+**With Git:**
+
+```bash
+git clone https://github.com/ruchit2122/vivek-portfolio.git
+cd vivek-portfolio
+```
+
+**Without Git:** on the [GitHub page](https://github.com/ruchit2122/vivek-portfolio), click the green **Code** button, then **Download ZIP**. Unzip it, then open the folder in your terminal:
+
+```bash
+cd path/to/vivek-portfolio-main
+```
+
+### 3. Install the packages
+
+This is needed only the first time.
+
+```bash
+npm install
+```
+
+### 4. Start the site
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser. The page updates by itself when you edit a file. Press `Ctrl + C` in the terminal to stop it.
+
+### Run the final, faster version
+
+```bash
+npm run build
+npm start
+```
+
+### If something goes wrong
+
+- **Port 3000 is already in use:** run `npm run dev -- -p 3001` and open http://localhost:3001
+- **`npm` is not found:** install Node.js (step 1), then close and reopen the terminal
+- **The fonts look wrong:** they load from Google Fonts, so you need to be online
+
+## Put it online
+
+The live site is https://ruchit2122.github.io/vivek-portfolio/. After changing something, publish it again (needs push access to this repo, macOS or Linux):
+
+```bash
+npm run deploy
+```
+
+## Where things are
+
+| File | What it holds |
+| --- | --- |
+| `app/page.tsx` | All sections, text and contact details |
+| `app/data.ts` | Reels, comments, likes and followers |
+| `app/globals.css` | The design |
+| `app/motion.css`, `app/Motion.tsx` | The animations |
+| `public/` | Images |
+| `old-design.zip` | The previous version of the site |
+
+Two spaces are waiting for files. Search `app/page.tsx` for `PHOTO` (Story section) and `FILM` (Kathputli section).
