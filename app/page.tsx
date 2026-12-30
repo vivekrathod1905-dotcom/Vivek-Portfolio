@@ -153,7 +153,7 @@ export default function Page() {
   </div>
 </section>
 
-{/* 4. Netflix: the opening ident, then the section slides up over it */}
+{/* 4. Netflix: the opening ident plays, then the section takes its place */}
 <div className="ident" aria-hidden="true"><div className="stage">
   <canvas id="beams" />
   <p id="nx"><span>VHS Mumbai with </span><span id="nn">N</span><span>etflix</span></p>

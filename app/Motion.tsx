@@ -89,17 +89,19 @@ function roll(el: HTMLElement, duration: number) {
   gsap.to(n, { v: end, duration, ease: "power3.out", onUpdate: () => { el.textContent = m[1] + n.v.toLocaleString("en-IN", fmt) + m[3]; } });
 }
 
-/** Netflix-style ident: the N drops out of the title as the black scrolls in, the camera dives into it, and it splits into beams of light. */
-function ident() {
-  const stage = $(".stage"), nx = $("#nx"), nn = $("#nn"), bc = $<HTMLCanvasElement>("#beams"), bx = bc.getContext("2d")!;
-  /* 0 to 0.364 is the way in; the stage is pinned from there on */
-  const intro = gsap.timeline({ paused: true, defaults: { ease: "none", force3D: false } })
+/** Netflix-style ident. It plays by itself each time the black arrives from above: the N drops out of the title, the camera dives into it,
+    and it splits into beams of light. Then the black goes and the section stands in its place. */
+function ident(lenis: Lenis, on: AddEventListenerOptions) {
+  const box = $(".ident"), stage = $(".stage"), nx = $("#nx"), nn = $("#nn"), bc = $<HTMLCanvasElement>("#beams"), bx = bc.getContext("2d")!;
+  const intro = gsap.timeline({ paused: true, defaults: { ease: "none", force3D: false }, onUpdate: () => draw(intro.progress()), onComplete: () => leave() })
     .to("#nx span:not(#nn)", { opacity: 0, duration: 0.13 }, 0.18)
     .to(nn, { x: () => stage.clientWidth / 2 - nn.offsetLeft - nn.offsetWidth / 2, y: () => stage.clientHeight / 2 - nx.offsetTop - nn.offsetTop - nn.offsetHeight / 2, duration: 0.304, ease: "sine.inOut" }, 0.06)
     .to(nn, { scale: 5, duration: 0.304, ease: "sine.in" }, 0.06)
+    .call(() => { box.classList.add("hit"); dispatchEvent(new Event("hit")); }, undefined, 0.364) // Music answers with the ta-dum
     .to(nn, { scale: () => (stage.clientHeight * 1.5) / nn.offsetHeight, duration: 0.27, ease: "power2.in" }, 0.364)
     .to(nn, { opacity: 0, duration: 0.1 }, 0.55)
-    .to({}, { duration: 0.35 }, 0.65);
+    .add(() => {}, 1) // the beams need the time up to here
+    .timeScale(1 / 4); // four seconds
 
   const COLORS = ["#e50914", "#ff2a33", "#b1060f", "#ff5a1f", "#ffb03a", "#d1206e", "#7a1fa2", "#2b4bff", "#21c8ff", "#fff1e0"];
   const rand = gsap.utils.random;
@@ -122,12 +124,33 @@ function ident() {
       bx.fillRect(x - w, 0, w * 2, H);
     }
   };
-  ScrollTrigger.create({
-    trigger: ".ident", start: "top 80%", end: () => `+=${$(".ident").offsetHeight - stage.clientHeight * 0.6}`,
-    onRefreshInit: () => { intro.progress(0).invalidate(); },
-    onRefresh: (s) => { intro.progress(s.progress); draw(s.progress); },
-    onUpdate: (s) => { intro.progress(s.progress); draw(s.progress); },
-  });
+
+  /** Puts the black in, ready to play, while its place is below the screen. */
+  const arm = () => {
+    intro.pause(0).invalidate();
+    box.classList.remove("hit");
+    box.classList.add("ready");
+    ScrollTrigger.refresh(true); // waits until the page stands still
+  };
+  /** Takes the black out once it has played, and the section stands where it was. A page moving by touch can't be put somewhere else:
+      then it waits until the page stands still. */
+  const leave = () => {
+    const { top, height } = box.getBoundingClientRect(), past = -top;
+    if (!height || intro.progress() < 1) return;
+    const held = past <= height - stage.clientHeight; // the stage fills the screen, or is still coming in
+    if (ScrollTrigger.isScrolling() && !(held && lenis.isScrolling === "smooth")) return;
+    if (!held && past < height - 1) { lenis.scrollTo(".nf"); return; } // half off the top: glide on to the section first
+    if (held) gsap.from(".nf>.in", { opacity: 0, duration: 0.6 });
+    const y = scrollY - gsap.utils.clamp(0, height, past);
+    box.classList.remove("ready");
+    lenis.scrollTo(y, { immediate: true, force: true });
+    ScrollTrigger.refresh();
+  };
+  ScrollTrigger.create({ trigger: box, start: "top bottom", onLeaveBack: arm });
+  ScrollTrigger.create({ trigger: box, start: "top 20%", onEnter: () => { if (box.offsetHeight) intro.play(); } });
+  ScrollTrigger.addEventListener("scrollEnd", leave);
+  on.signal!.addEventListener("abort", () => ScrollTrigger.removeEventListener("scrollEnd", leave));
+  if (box.getBoundingClientRect().top > innerHeight) arm();
 }
 
 function motion(lenis: Lenis, on: AddEventListenerOptions) {
@@ -167,7 +190,7 @@ function motion(lenis: Lenis, on: AddEventListenerOptions) {
   $$(".fol").forEach((ul) => gsap.from(ul.children, { scale: 0, opacity: 0, duration: 0.7, stagger: { each: 0.05, from: "random" }, ease: "back.out(2)", scrollTrigger: enter(ul, "top 88%") }));
 
   /* Netflix: the ident, then the two logos meet */
-  ident();
+  ident(lenis, on);
   gsap.timeline({ defaults: { duration: 0.9, ease: "back.out(1.4)" }, scrollTrigger: enter(".marks", "top 78%") })
     .from(".mv", { x: () => -innerWidth * 0.4, rotation: -30, opacity: 0 }, 0)
     .from(".mn", { x: () => innerWidth * 0.4, opacity: 0 }, 0)

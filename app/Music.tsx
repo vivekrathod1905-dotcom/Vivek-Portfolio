@@ -23,8 +23,8 @@ const ZONES: [at: string, line: number, song: Song | null][] = [
   [".open", 1, song("Dy6iD-aTVHY", 0, 100)],
   ["#vhs", 0.75, song("czgm5uaO3gI", 17, 80)], // its first 17 seconds are almost silent
   [".ident", 0.8, null],
-  [".ident", 0, NETFLIX], // the N dives here: ta-dum, then the song
-  ["#netflix", 0.75, NETFLIX], // reduced motion has no .ident
+  [".hit", 0.8, NETFLIX], // Motion marks the ident when the N lands: ta-dum, then the song
+  ["#netflix", 0.75, NETFLIX], // the black is gone by now, or was never there (reduced motion)
   ["#hartaal", 0.75, song("kI5m5r5WMj0", 166, 80)],
   ["#kathputli", 0.75, song("ohg-Ltvtlvg", 0, 80)],
   ["#contact", 0.75, song("eiA6-CxLO9U", 0, 100)],
@@ -171,6 +171,7 @@ function player(box: HTMLElement, hint: (text: string) => void) {
     now = heard = here();
     addEventListener("scroll", follow, on);
     addEventListener("resize", follow, on);
+    addEventListener("hit", follow, on);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { away = seen(); if (away) live?.p.pauseVideo(); }
       else if (away) { away = false; if (now) live?.p.playVideo(); }
