@@ -275,7 +275,6 @@ function start() {
   if (lenis) {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
   }
   /* Words are split and positions measured once the real fonts are in */
   document.fonts.ready.then(() => {
