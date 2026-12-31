@@ -1,0 +1,5 @@
+:HL["/Vivek-Portfolio/_next/static/chunks/38on7zf00y2w_.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@125,900&family=Inter+Tight:wght@300..700&family=Jost:wght@500..700&family=Khand:wght@700&family=VT323&display=swap","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"gSLPUIDThWOLEpj0ugnUA","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
