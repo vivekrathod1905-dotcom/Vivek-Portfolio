@@ -97,9 +97,10 @@ function ident(lenis: Lenis, on: AddEventListenerOptions) {
     .to("#nx span:not(#nn)", { opacity: 0, duration: 0.13 }, 0.18)
     .to(nn, { x: () => stage.clientWidth / 2 - nn.offsetLeft - nn.offsetWidth / 2, y: () => stage.clientHeight / 2 - nx.offsetTop - nn.offsetTop - nn.offsetHeight / 2, duration: 0.304, ease: "sine.inOut" }, 0.06)
     .to(nn, { scale: 5, duration: 0.304, ease: "sine.in" }, 0.06)
-    .call(() => { box.classList.add("hit"); dispatchEvent(new Event("hit")); }, undefined, 0.364) // Music answers with the ta-dum
-    .to(nn, { scale: () => (stage.clientHeight * 1.5) / nn.offsetHeight, duration: 0.27, ease: "power2.in" }, 0.364)
-    .to(nn, { opacity: 0, duration: 0.1 }, 0.55)
+    .call(() => dispatchEvent(new Event("hit")), undefined, 0.364) // Music answers with the ta-dum. The rest is timed to that sound: it blooms, swells and dies away
+    .to(nn, { scale: () => (stage.clientHeight * 1.5) / nn.offsetHeight, duration: 0.19, ease: "power2.in" }, 0.364)
+    .to(nn, { opacity: 0, duration: 0.08 }, 0.49)
+    .call(() => { box.classList.add("out"); dispatchEvent(new Event("out")); }, undefined, 0.92) // Music starts the next song: its beat drops as the section appears
     .add(() => {}, 1) // the beams need the time up to here
     .timeScale(1 / 4); // four seconds
 
@@ -110,7 +111,7 @@ function ident(lenis: Lenis, on: AddEventListenerOptions) {
     const W = stage.clientWidth, H = stage.clientHeight;
     if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
     bx.clearRect(0, 0, W, H);
-    const alpha = seg(t, 0.5, 0.63) * (1 - seg(t, 0.88, 1)), fly = seg(t, 0.5, 1);
+    const alpha = seg(t, 0.45, 0.56) * (1 - seg(t, 0.88, 1)), fly = seg(t, 0.45, 1);
     if (!alpha) return;
     bx.globalCompositeOperation = "lighter";
     for (const b of beams) {
@@ -128,7 +129,7 @@ function ident(lenis: Lenis, on: AddEventListenerOptions) {
   /** Puts the black in, ready to play, while its place is below the screen. */
   const arm = () => {
     intro.pause(0).invalidate();
-    box.classList.remove("hit");
+    box.classList.remove("out");
     box.classList.add("ready");
     ScrollTrigger.refresh(true); // waits until the page stands still
   };
@@ -140,11 +141,11 @@ function ident(lenis: Lenis, on: AddEventListenerOptions) {
     const held = past <= height - stage.clientHeight; // the stage fills the screen, or is still coming in
     if (ScrollTrigger.isScrolling() && !(held && lenis.isScrolling === "smooth")) return;
     if (!held && past < height - 1) { lenis.scrollTo(".nf"); return; } // half off the top: glide on to the section first
-    if (held) gsap.from(".nf>.in", { opacity: 0, duration: 0.6 });
     const y = scrollY - gsap.utils.clamp(0, height, past);
     box.classList.remove("ready");
     lenis.scrollTo(y, { immediate: true, force: true });
     ScrollTrigger.refresh();
+    if (held) gsap.from(".nf>.in", { opacity: 0, scale: 0.94, duration: 0.9, ease: "power2.out", clearProps: "all" }); // the flight ends here
   };
   ScrollTrigger.create({ trigger: box, start: "top bottom", onLeaveBack: arm });
   ScrollTrigger.create({ trigger: box, start: "top 20%", onEnter: () => { if (box.offsetHeight) intro.play(); } });

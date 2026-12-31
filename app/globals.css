@@ -290,12 +290,9 @@ section{position:relative;overflow:hidden;overflow:clip}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.lens,.door,.band,.scene,.ttl,.kid,.label .cta,.lb{animation-duration:1s!important}}
 
-/* Music: just a button; the YouTube players behind it are never seen */
+/* Music: just a button */
 .music{position:fixed;z-index:20;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 html:not(.js) .music{visibility:hidden} /* no button until it works */
-.tv{position:absolute;right:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none}
-.tv:empty{display:none}
-.tv iframe{position:absolute;inset:0}
 .music button{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(8,8,8,.86);color:#fff;font-weight:600;font-size:14px}
 .music.on button{width:44px;padding:0;justify-content:center}
 .music i{display:flex;align-items:flex-end;gap:2px;height:14px}

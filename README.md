@@ -79,8 +79,9 @@ This updates every GitHub repo that `git remote` lists (a fresh download knows o
 | `app/data.ts` | Reels, comments, likes and followers |
 | `app/globals.css` | The design |
 | `app/motion.css`, `app/Motion.tsx` | The animations |
-| `app/Music.tsx` | The songs: which one plays in which section, and from what second |
+| `app/Music.tsx` | The music: which song plays in which section, and the fades between them |
 | `public/` | Images |
+| `public/music/` | The songs, already cut to start at the right second |
 | `old-design.zip` | The previous version of the site |
 
 One space is waiting for a file: search `app/page.tsx` for `FILM` (Kathputli section).
