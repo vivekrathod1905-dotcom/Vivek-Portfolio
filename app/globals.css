@@ -88,13 +88,14 @@ section{position:relative;overflow:hidden;overflow:clip}
 .story h2{font:650 clamp(38px,10.800cqw,66px)/1.040 "Inter Tight",system-ui,sans-serif;text-transform:none;letter-spacing:-.04em;max-width:7em}
 .txt{margin-top:26px;display:grid;gap:14px;max-width:34em;color:#e4ddd8;font-size:18px;line-height:1.5;font-weight:400;letter-spacing:-.008em;text-wrap:pretty}
 .txt .first{font-size:22px;line-height:1.36;font-weight:550;letter-spacing:-.018em;color:#fff}
-.story h2{width:50%;position:relative}.txt{position:relative}
-/* The photo, cut out of its wall: a glow and halftone dots behind the head (centred on --at), and the jumper fades into the dark.
-   The glow is dark at the very top, so no line shows where the section begins */
-.mine{--at:60% 30%;--r:62%;--top:linear-gradient(transparent,#000 100px);position:absolute;z-index:0;right:0;top:-10px;width:min(60cqw,340px);height:min(65cqw,370px);pointer-events:none}
-.mine::before,.mine::after{content:"";position:absolute;z-index:-1;inset:-14px -12% -34% -45%;background:#a2340c;-webkit-mask-image:radial-gradient(var(--r) 70% at var(--at),#000,rgba(0,0,0,.42) 46%,transparent),var(--top);-webkit-mask-composite:source-in;mask-image:radial-gradient(var(--r) 70% at var(--at),#000,rgba(0,0,0,.42) 46%,transparent),var(--top);mask-composite:intersect}
+.story h2,.txt{position:relative;z-index:1}
+/* The photo, cut out of its wall: a glow and halftone dots behind the head (centred on --at), and only the hem of the jumper fades into the dark.
+   The glow is dark at the very top, so no line shows where the section begins. On a phone the whole photo stands between the heading and the text */
+.story .in{display:grid}.mine,.txt{order:1}
+.mine{--at:46% 30%;--r:46%;--top:linear-gradient(transparent,#000 120px);position:relative;z-index:0;justify-self:center;width:min(100%,400px);margin:8px 0 -14px;pointer-events:none}
+.mine::before,.mine::after{content:"";position:absolute;z-index:-1;inset:-19% -17% -32%;background:#a2340c;-webkit-mask-image:radial-gradient(var(--r) 70% at var(--at),#000,rgba(0,0,0,.42) 46%,transparent),var(--top);-webkit-mask-composite:source-in;mask-image:radial-gradient(var(--r) 70% at var(--at),#000,rgba(0,0,0,.42) 46%,transparent),var(--top);mask-composite:intersect}
 .mine::after{background:radial-gradient(circle,rgba(255,110,50,.5) 0 1.6px,rgba(255,110,50,0) 2.1px) 50% 0/11px 11px;-webkit-mask-image:radial-gradient(calc(var(--r)*.84) 42% at var(--at),#000 30%,transparent),var(--top);mask-image:radial-gradient(calc(var(--r)*.84) 42% at var(--at),#000 30%,transparent),var(--top)}
-.mine img{--fade:linear-gradient(#000 44%,rgba(0,0,0,.6) 62%,rgba(0,0,0,.16) 80%,transparent 90%);width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.mine img{--fade:linear-gradient(#000 84%,transparent 99%);width:100%;-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .last{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
 
 /* Shared bits */
@@ -275,7 +276,7 @@ section{position:relative;overflow:hidden;overflow:clip}
   .big{font-size:26.200cqw;height:auto}.big .rise,.blur{transform:translateY(-.064em)}
   .tiles{grid-template-columns:repeat(4,1fr);gap:12px;left:40px;right:40px;top:calc(22px + 17.500cqw)}.tiles li{padding:16px}.tiles li:nth-child(4n+2),.tiles li:nth-child(4n+4){top:30px}.tiles li:nth-child(4n+1),.tiles li:nth-child(4n+3){top:0}.tiles h3{font-size:26px}.tiles p{font-size:15px}
   .after .say{padding:30px 40px 30px;font-size:40px;max-width:1200px}
-  .story{padding:50px 0 60px;background:#080808}.story h2{width:auto;min-height:0;max-width:none}.txt{margin-top:26px;max-width:36em}.txt .first{font-size:27px}.txt,.story h2{margin-right:44%}/* --at: the photo stands on the bottom edge, so its head is measured from there */.mine{--r:50%;--at:50% max(30%,calc(100% - (min(100cqw,1200px) - 40px)*.56));--top:linear-gradient(transparent,#000 150px);top:-40px;bottom:-60px;right:-1%;width:44%;height:auto}.mine::before,.mine::after{inset:-10px -45% 0}.mine img{--fade:linear-gradient(#000 74%,transparent 98%);object-fit:contain;object-position:50% 100%}.last{gap:28px}
+  .story{padding:50px 0 60px;background:#080808}.story .in{display:block}.story h2{max-width:none}.txt{margin-top:26px;max-width:36em}.txt .first{font-size:27px}.txt,.story h2{margin-right:44%}/* --at: the photo stands on the bottom edge, so its head is measured from there */.mine{--r:50%;--at:50% max(30%,calc(100% - (min(100cqw,1200px) - 40px)*.56));--top:linear-gradient(transparent,#000 150px);position:absolute;margin:0;top:-40px;bottom:-60px;right:-1%;width:44%}.mine::before,.mine::after{inset:-10px -45% 0}.mine img{--fade:linear-gradient(#000 74%,transparent 98%);height:100%;object-fit:contain;object-position:50% 100%}.last{gap:28px}
   .vhs{padding:50px 0 40px}.vhs .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 60px;align-items:start}.vhs .in>*{grid-column:1}.vhs .in>h3{grid-column:2;grid-row:1;align-self:end}.vhs .top3{grid-column:2;grid-row:2/4;margin-top:12px}.vhs .say{margin:24px 0 0}.vhs .in>.jobs{grid-column:1/3;grid-template-columns:repeat(4,1fr);gap:20px;max-width:none;width:100%;margin-top:40px}
   .duo{gap:20px}.wash{margin:30px calc(50% - 50cqw - 20px) 40px;padding:34px 0;rotate:-1.2deg}.wash::before,.wash::after{height:22px}.duo{grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin-top:26px}.lists .tabs{max-width:460px;margin:0 0 12px}.lists .ig ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.vhs .cv b{font-size:min(30px,2.300cqw)}.har .cv b{font-size:min(27px,2cqw)}
   .fol{margin:0;gap:24px 0}.f14 li{width:14.280%}.f14 li:last-child{display:none}.f9 li{width:11.100%}.fol .av{width:72px;height:72px}.fol b{font-size:14px}.fol small{font-size:13px}
